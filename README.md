@@ -9,6 +9,6 @@ event of a DNS outage. Ideal for search engines, news sites, social media sites,
 * [X] Accept multiple host names from the command line
 * [X] Add option specifying an output file
 * [X] Add option specifying append or overwrite output file
-* [ ] Accept host names from stdin
-* [ ] Accept host names from file
+* [X] Accept host names from stdin
+* [X] Accept host names from file
 * [ ] Allow specifying a header, default to the system hosts file

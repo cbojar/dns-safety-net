@@ -1,6 +1,12 @@
 package configuration
 
-import "flag"
+import (
+	"flag"
+	"io"
+	"os"
+	"slices"
+	"strings"
+)
 
 type Options struct {
 	output string
@@ -9,19 +15,72 @@ type Options struct {
 }
 
 func Read(args []string) (*Options, error) {
+	var err error
+
 	var flags *flag.FlagSet = flag.NewFlagSet("", flag.ContinueOnError)
 	var output *string = flags.String("output", "-", "Specify the output file, or - for stdout (default: -)")
 	var append *bool = flags.Bool("append", false, "Specify whether the output file should be appended rather than overwritten (default: overwrite)")
+	var hostsFrom *string = flags.String("hosts-from", "", "Specify the input file, or - for stdin (default: read hosts from args)")
 
-	if err := flags.Parse(args); err != nil {
+	if err = flags.Parse(args); err != nil {
 		return nil, err
+	}
+
+	var hosts []string
+	if hosts, err = readHosts(flags.Args(), *hostsFrom); err != nil {
+		return nil, err
+	} else {
+		hosts = cleanHosts(hosts)
 	}
 
 	return &Options{
 		output: *output,
 		append: *append,
-		hosts:  flags.Args(),
+		hosts:  hosts,
 	}, nil
+}
+
+func readHosts(args []string, source string) ([]string, error) {
+	switch source {
+	case "":
+		return args, nil
+	case "-":
+		return readHostsFromStdin()
+	default:
+		return readHostsFromFile(source)
+	}
+}
+
+func readHostsFromStdin() ([]string, error) {
+	if data, err := io.ReadAll(os.Stdin); err != nil {
+		return nil, err
+	} else {
+		return slices.Collect(strings.Lines(string(data))), nil
+	}
+}
+
+func readHostsFromFile(filename string) ([]string, error) {
+	if data, err := os.ReadFile(filename); err != nil {
+		return nil, err
+	} else {
+		return slices.Collect(strings.Lines(string(data))), nil
+	}
+}
+
+func cleanHosts(hosts []string) []string {
+	var clean []string = []string{}
+
+	for _, host := range hosts {
+		if trimmed := strings.TrimSpace(host); trimmed == "" {
+			continue
+		} else if strings.HasPrefix(trimmed, "#") {
+			continue
+		} else {
+			clean = append(clean, trimmed)
+		}
+	}
+
+	return clean
 }
 
 func (options *Options) Output() string {
