@@ -7,6 +7,7 @@ import (
 	"os"
 
 	"github.com/cbojar/dns-safety-net/configuration"
+	r "github.com/cbojar/dns-safety-net/resolution"
 )
 
 func main() {
@@ -33,26 +34,24 @@ func openOutput(path string, append bool) (io.WriteCloser, error) {
 	}
 }
 
-func lookUpHosts(hosts []string) (map[string][]string, error) {
-	var hostMap map[string][]string = map[string][]string{}
+func lookUpHosts(hosts []string) (r.Resolutions, error) {
+	var resolutions r.Resolutions = r.Resolutions{}
 
 	for _, host := range hosts {
 		if addresses, err := net.LookupHost(host); err != nil {
 			return nil, err
 		} else {
-			hostMap[host] = addresses
+			resolutions = append(resolutions, r.NewResolution(host, addresses))
 		}
 	}
 
-	return hostMap, nil
+	return resolutions, nil
 }
 
-func printIPAddresses(hosts map[string][]string, output io.Writer) error {
-	for host, addresses := range hosts {
-		for _, address := range addresses {
-			if _, err := fmt.Fprintf(output, "%s\t%s\n", address, host); err != nil {
-				return err
-			}
+func printIPAddresses(hosts r.Resolutions, output io.Writer) error {
+	for host, address := range hosts.Values() {
+		if _, err := fmt.Fprintf(output, "%s\t%s\n", address, host); err != nil {
+			return err
 		}
 	}
 
