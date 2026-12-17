@@ -12,7 +12,7 @@ import (
 func main() {
 	if options, err := configuration.Read(os.Args[1:]); err != nil {
 		panic(err)
-	} else if output, err := openOutput(options.Output()); err != nil {
+	} else if output, err := openOutput(options.Output(), options.Append()); err != nil {
 		panic(err)
 	} else if hostMap, err := lookUpHosts(options.Hosts()); err != nil {
 		panic(err)
@@ -23,9 +23,11 @@ func main() {
 	}
 }
 
-func openOutput(path string) (io.WriteCloser, error) {
+func openOutput(path string, append bool) (io.WriteCloser, error) {
 	if path == "-" {
 		return os.Stdout, nil
+	} else if append {
+		return os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
 	} else {
 		return os.OpenFile(path, os.O_CREATE|os.O_WRONLY, 0644)
 	}
