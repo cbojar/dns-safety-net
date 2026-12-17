@@ -5,20 +5,30 @@ import (
 	"io"
 	"net"
 	"os"
+
+	"github.com/cbojar/dns-safety-net/configuration"
 )
 
 func main() {
-	if hosts, err := readHosts(); err != nil {
+	if options, err := configuration.Read(os.Args[1:]); err != nil {
 		panic(err)
-	} else if hostMap, err := lookUpHosts(hosts); err != nil {
+	} else if output, err := openOutput(options.Output()); err != nil {
 		panic(err)
-	} else if err := printIPAddresses(hostMap, os.Stdout); err != nil {
+	} else if hostMap, err := lookUpHosts(options.Hosts()); err != nil {
 		panic(err)
+	} else if err := printIPAddresses(hostMap, output); err != nil {
+		panic(err)
+	} else {
+		output.Close()
 	}
 }
 
-func readHosts() ([]string, error) {
-	return os.Args[1:], nil
+func openOutput(path string) (io.WriteCloser, error) {
+	if path == "-" {
+		return os.Stdout, nil
+	} else {
+		return os.OpenFile(path, os.O_CREATE|os.O_WRONLY, 0644)
+	}
 }
 
 func lookUpHosts(hosts []string) (map[string][]string, error) {

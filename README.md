@@ -7,6 +7,8 @@ event of a DNS outage. Ideal for search engines, news sites, social media sites,
 * [X] Fetch IP addresses for a single given host name
 * [X] Output in hosts file format
 * [X] Accept multiple host names from the command line
+* [X] Add option specifying an output file
+* [ ] Add option specifying append or overwrite output file
 * [ ] Accept host names from stdin
 * [ ] Accept host names from file
 * [ ] Allow specifying a header, default to the system hosts file
