@@ -17,7 +17,9 @@ func main() {
 		panic(err)
 	} else if hostMap, err := lookUpHosts(options.Hosts()); err != nil {
 		panic(err)
-	} else if err := printIPAddresses(hostMap, output); err != nil {
+	} else if header, err := readHeader(options.Header()); err != nil {
+		panic(err)
+	} else if err := printIPAddresses(hostMap, header, output); err != nil {
 		panic(err)
 	} else {
 		output.Close()
@@ -48,7 +50,23 @@ func lookUpHosts(hosts []string) (r.Resolutions, error) {
 	return resolutions, nil
 }
 
-func printIPAddresses(hosts r.Resolutions, output io.Writer) error {
+func readHeader(filename string) (string, error) {
+	if filename == "" {
+		return "", nil
+	} else if data, err := os.ReadFile(filename); err != nil {
+		return "", err
+	} else {
+		return string(data), nil
+	}
+}
+
+func printIPAddresses(hosts r.Resolutions, header string, output io.Writer) error {
+	if header != "" {
+		if _, err := fmt.Fprintln(output, header); err != nil {
+			return err
+		}
+	}
+
 	for host, address := range hosts.Values() {
 		if _, err := fmt.Fprintf(output, "%s\t%s\n", address, host); err != nil {
 			return err

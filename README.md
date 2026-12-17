@@ -11,4 +11,4 @@ event of a DNS outage. Ideal for search engines, news sites, social media sites,
 * [X] Add option specifying append or overwrite output file
 * [X] Accept host names from stdin
 * [X] Accept host names from file
-* [ ] Allow specifying a header, default to the system hosts file
+* [X] Allow specifying a header (such as the system hosts file)

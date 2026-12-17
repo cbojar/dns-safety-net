@@ -11,6 +11,7 @@ import (
 type Options struct {
 	output string
 	append bool
+	header string
 	hosts  []string
 }
 
@@ -21,6 +22,7 @@ func Read(args []string) (*Options, error) {
 	var output *string = flags.String("output", "-", "Specify the output file, or - for stdout (default: -)")
 	var append *bool = flags.Bool("append", false, "Specify whether the output file should be appended rather than overwritten (default: overwrite)")
 	var hostsFrom *string = flags.String("hosts-from", "", "Specify the input file, or - for stdin (default: read hosts from args)")
+	var header *string = flags.String("header", "", "Specify a file to prepend to the output. This could be the system's hosts file, making this an easy drop-in that preserves existing records (default: none)")
 
 	if err = flags.Parse(args); err != nil {
 		return nil, err
@@ -36,6 +38,7 @@ func Read(args []string) (*Options, error) {
 	return &Options{
 		output: *output,
 		append: *append,
+		header: *header,
 		hosts:  hosts,
 	}, nil
 }
@@ -89,6 +92,10 @@ func (options *Options) Output() string {
 
 func (options *Options) Append() bool {
 	return options.append
+}
+
+func (options *Options) Header() string {
+	return options.header
 }
 
 func (options *Options) Hosts() []string {
